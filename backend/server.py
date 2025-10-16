@@ -305,20 +305,47 @@ async def upload_document(
         content = await file.read()
         f.write(content)
     
-    # Create document record
+    # Create document record with auto-parsing
     doc = Document(
         user_id=user.id,
         file_name=file.filename,
         file_type=file_type,
         file_path=str(file_path),
-        status="pending"
+        status="processing"
     )
+    
+    # Mock parsed data (auto-parse on upload)
+    parsed_data = {}
+    if file_type == "form16":
+        parsed_data = {
+            "pan": "ABCDE1234F",
+            "name": user.name,
+            "financial_year": "2023-24",
+            "gross_salary": 1200000,
+            "deductions": {"80C": 150000, "80D": 25000},
+            "tds": 85000
+        }
+    elif file_type == "pan":
+        parsed_data = {
+            "pan_number": "ABCDE1234F",
+            "name": user.name,
+            "dob": "1990-01-01"
+        }
+    elif file_type == "bank_statement":
+        parsed_data = {
+            "account_number": "XXXX1234",
+            "interest_income": 5000,
+            "transactions": 150
+        }
+    
+    doc.parsed_data = parsed_data
+    doc.status = "completed"
     
     doc_dict = doc.model_dump()
     doc_dict['uploaded_at'] = doc_dict['uploaded_at'].isoformat()
     await db.documents.insert_one(doc_dict)
     
-    return {"id": doc.id, "file_name": doc.file_name, "file_type": doc.file_type, "status": doc.status}
+    return {"id": doc.id, "file_name": doc.file_name, "file_type": doc.file_type, "status": doc.status, "parsed_data": parsed_data}
 
 @api_router.get("/documents", response_model=List[dict])
 async def get_documents(user: User = Depends(require_auth)):
