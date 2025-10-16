@@ -37,6 +37,19 @@ const DashboardPage = () => {
     }
   };
 
+  const handleGenerateITR = async () => {
+    try {
+      const response = await axios.post(`${API}/itr/generate`, {}, {
+        headers: { Authorization: `Bearer ${sessionToken}` }
+      });
+      // Show success toast
+      alert('ITR draft generated successfully!');
+      fetchData(); // Refresh data
+    } catch (error) {
+      alert(error.response?.data?.detail || 'Failed to generate ITR');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[hsl(var(--brand-surface))]">
       {/* Header */}
