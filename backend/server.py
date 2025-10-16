@@ -157,6 +157,11 @@ async def require_auth(user: Optional[User] = Depends(get_current_user)):
         raise HTTPException(status_code=401, detail="Unauthorized")
     return user
 
+# Root endpoint
+@api_router.get("/")
+async def root():
+    return {"message": "AutoTax API is running", "status": "ok"}
+
 # Auth endpoints
 @api_router.post("/auth/signup")
 async def signup(data: SignupRequest):
