@@ -129,7 +129,19 @@ const DashboardPage = () => {
 
           {/* Documents */}
           <Card className="md:col-span-3 p-5 md:p-6 bg-white rounded-[16px]" data-testid="documents-card">
-            <h2 className="text-lg md:text-xl font-semibold mb-4">Your Documents</h2>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg md:text-xl font-semibold">Your Documents</h2>
+              {documents.filter(d => d.status === 'completed').length > 0 && itrDrafts.length === 0 && (
+                <Button
+                  size="sm"
+                  onClick={handleGenerateITR}
+                  className="bg-[hsl(var(--brand-accent))] hover:bg-[#1C9C6B] text-white"
+                  data-testid="generate-itr-btn"
+                >
+                  Generate ITR
+                </Button>
+              )}
+            </div>
             {documents.length > 0 ? (
               <div className="space-y-2">
                 {documents.slice(0, 5).map((doc, idx) => (
